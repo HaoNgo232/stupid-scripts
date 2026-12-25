@@ -6,7 +6,7 @@ Mấy script tiện tay cho máy cá nhân. Sửa trực tiếp trong repo này,
 
 | File | Chức năng | Cách dùng |
 |---|---|---|
-| `shutdown_1h.bat` | Hẹn giờ tắt máy | Chạy, nhập số phút (1–999999), `Ctrl+C` để hủy. Tắt cưỡng bức bằng `Stop-Computer -Force`. |
+| `shutdown_timer.bat` | Hẹn giờ tắt máy | Chạy, nhập số phút (1–999999), `Ctrl+C` để hủy. Tắt cưỡng bức bằng `Stop-Computer -Force`. |
 | `screen_off.bat` | Tắt màn hình, giữ nguyên tiến trình | Chạy để tắt màn hình. Guard tự tắt lại nếu chuột/phím chỉ chạm nhẹ. |
 | `screen_off.ps1` | Logic của `screen_off.bat` | Phải nằm cùng thư mục với `screen_off.bat`. |
 
@@ -28,5 +28,5 @@ Chạm nhẹ chuột, click lẻ, lăn nhẹ hoặc bấm phím lỡ đều bị
 
 ## Shortcut Desktop
 
-`shutdown_1h.lnk` → `shutdown_1h.bat`
+`shutdown_timer.lnk` → `shutdown_timer.bat`
 `screen_off.lnk` → `screen_off.bat`
