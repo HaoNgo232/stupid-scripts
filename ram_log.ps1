@@ -1,5 +1,6 @@
 param(
-    [int]$IntervalSec = 2,
+    [double]$IntervalSec = 1,
+    [int]$TopN = 10,
     [int]$MaxSamples = 0
 )
 
@@ -56,7 +57,7 @@ function Get-TopProcs {
             Name = $_.Name
             MB = [math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum) / 1MB)
         }
-    } | Sort-Object MB -Descending | Select-Object -First 5
+    } | Sort-Object MB -Descending | Select-Object -First $TopN
 }
 
 function Test-StopKey {
@@ -76,7 +77,7 @@ $writer = New-Object System.IO.StreamWriter($csvPath, $false, (New-Object System
 $writer.AutoFlush = $true
 $writer.WriteLine('time,ram_used_pct,ram_used_mb,ram_avail_mb,ram_total_mb,commit_used_pct,commit_used_mb,commit_limit_mb,top_processes')
 
-$intervalMs = [Math]::Max(200, $IntervalSec * 1000)
+$intervalMs = [Math]::Max(100, [int]($IntervalSec * 1000))
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $nextTick = 0
 $stop = $false
@@ -100,11 +101,11 @@ try {
         $topStr = ($top | ForEach-Object { '{0}:{1}' -f $_.Name, $_.MB }) -join ';'
 
         $writer.WriteLine(('{0},{1},{2},{3},{4},{5},{6},{7},{8}' -f `
-            $now.ToString('yyyy-MM-dd HH:mm:ss'), (Fmt $usedPct 'F1'), (Fmt $usedMB 'F0'), (Fmt $availMB 'F0'), `
+            $now.ToString('yyyy-MM-dd HH:mm:ss.fff'), (Fmt $usedPct 'F1'), (Fmt $usedMB 'F0'), (Fmt $availMB 'F0'), `
             (Fmt $totalMB 'F0'), (Fmt $commitPct 'F1'), (Fmt $commitUsedMB 'F0'), (Fmt $commitLimitMB 'F0'), $topStr))
         $sampleCount++
 
-        $topShort = ($top | ForEach-Object { '{0} {1}MB' -f $_.Name, $_.MB }) -join ', '
+        $topShort = ($top | Select-Object -First 5 | ForEach-Object { '{0} {1}MB' -f $_.Name, $_.MB }) -join ', '
         $line = '  [{0}] RAM {1}%  {2}/{3} GB  top: {4}' -f $now.ToString('HH:mm:ss'), (Fmt $usedPct 'F1'), `
             (Fmt ($usedMB / 1024) 'F1'), (Fmt ($totalMB / 1024) 'F1'), $topShort
         if ($line.Length -gt 110) { $line = $line.Substring(0, 110) }
